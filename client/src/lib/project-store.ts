@@ -209,6 +209,7 @@ export function createProject(input: {
   intake: ProjectIntake;
   suggestions: TopicSuggestion[];
   chapterNames?: string[];
+  reasoningMode?: ReasoningMode;
 }): Project {
   const now = new Date().toISOString();
   const conversation = {
@@ -222,7 +223,7 @@ export function createProject(input: {
   return {
     id: uid(),
     title: input.title.trim(),
-    reasoningMode: "advanced",
+    reasoningMode: input.reasoningMode ?? "advanced",
     description: "",
     researchTopic: input.intake.keywords || input.intake.discipline,
     institution: input.intake.institution,

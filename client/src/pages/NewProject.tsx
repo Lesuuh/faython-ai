@@ -17,6 +17,7 @@ import {
   type TopicSuggestion,
 } from "@/lib/project-store";
 import { cx } from "@/lib/cx";
+import { REASONING_MODES, type ReasoningMode } from "@/lib/reasoning";
 
 const STARTER_IDEAS = [
   "Social media and student focus",
@@ -33,6 +34,8 @@ export function NewProject() {
   const [intake, setIntake] = useState<ProjectIntake | null>(null);
   const [topic, setTopic] = useState("");
   const [contextOpen, setContextOpen] = useState(false);
+  const [reasoningMode, setReasoningMode] =
+    useState<ReasoningMode>("advanced");
 
   useEffect(() => {
     setIntake(intakeFromProfile(loadProfile(userId)));
@@ -62,6 +65,7 @@ export function NewProject() {
       intake: projectIntake,
       suggestions: ideas,
       chapterNames: profile.chapterNames,
+      reasoningMode,
     });
 
     toast.success("Your research workspace is ready");
@@ -129,6 +133,36 @@ export function NewProject() {
               rows={3}
               className="min-h-[108px] w-full resize-y bg-transparent px-3 py-3 text-[15px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
             />
+            <fieldset className="border-t border-border px-2 pt-2">
+              <legend className="mb-1.5 text-[11px] font-medium text-muted">
+                Reasoning mode
+              </legend>
+              <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
+                {REASONING_MODES.map((mode) => (
+                  <button
+                    key={mode.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={reasoningMode === mode.value}
+                    onClick={() => setReasoningMode(mode.value)}
+                    title={mode.description}
+                    className={cx(
+                      "rounded-lg border px-3 py-2 text-left transition-colors",
+                      reasoningMode === mode.value
+                        ? "border-primary-border bg-primary-soft"
+                        : "border-border bg-background hover:border-primary-border/70",
+                    )}
+                  >
+                    <span className="block text-[12px] font-semibold text-foreground">
+                      {mode.label}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] leading-[1.45] text-muted">
+                      {mode.description}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-2 pt-2">
               <Button
                 type="button"

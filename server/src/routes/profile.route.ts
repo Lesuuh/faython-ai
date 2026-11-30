@@ -1,12 +1,20 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
-import { requireAuth } from "../middleware/require-auth.js";
+import { requireAuth } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
 router.get("/", requireAuth, async (req, res, next) => {
   try {
-    const user = req.user;
+    const user = (
+      req as typeof req & {
+        user?: {
+          id: string;
+          email: string;
+          name?: string | null;
+        };
+      }
+    ).user;
 
     if (!user?.id || !user.email) {
       return res.status(401).json({

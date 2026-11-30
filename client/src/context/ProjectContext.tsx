@@ -17,6 +17,7 @@ import {
   type TopicSuggestion,
 } from "@/lib/project-store";
 import { useAuth } from "@/hooks/useAuth";
+import type { ReasoningMode } from "@/lib/reasoning";
 
 type ProjectContextValue = {
   projects: Project[];
@@ -28,6 +29,7 @@ type ProjectContextValue = {
     intake: ProjectIntake;
     suggestions: TopicSuggestion[];
     chapterNames?: string[];
+    reasoningMode?: ReasoningMode;
   }) => Project;
   updateProject: (id: string, updater: (project: Project) => Project) => void;
   deleteProject: (id: string) => void;
