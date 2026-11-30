@@ -1,6 +1,7 @@
 import { authClient } from "../auth"; // adjust if your auth.ts lives elsewhere/
 import { mock } from "./mock";
 import type { Project, ProjectIntake } from "./project-store";
+import type { ReasoningMode } from "./reasoning";
 
 /* -------------------------------------------------------------------------- */
 /*  Config                                                                    */
@@ -134,6 +135,7 @@ export type TopicsRequest = { intake: ProjectIntake };
 export type ChapterRequest = {
   projectId: string;
   chapterNumber: number;
+  reasoningMode: ReasoningMode;
   title: string;
   chapterTitle?: string;
   intake: ProjectIntake;
@@ -144,6 +146,7 @@ export type ChapterRequest = {
 /** POST /api/projects/ask: question answering inside a project. */
 export type AskRequest = {
   projectId: string;
+  reasoningMode: ReasoningMode;
   title: string;
   intake: ProjectIntake;
   chapters: ChapterRef[];

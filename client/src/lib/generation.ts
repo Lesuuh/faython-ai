@@ -3,6 +3,7 @@ import { TOKEN_COSTS, type PlanId } from "@/lib/pricing";
 import { loadBilling } from "@/lib/billing-store";
 import { canAfford } from "@/lib/token-store";
 import { loadAppSettings } from "@/lib/settings-store";
+import type { ReasoningMode } from "@/lib/reasoning";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -87,6 +88,7 @@ export async function generateTopicIdeas(
 export async function generateProjectChapter(
   project: Project,
   chapterNumber: number,
+  reasoningMode: ReasoningMode = project.reasoningMode ?? "advanced",
   opts?: { instruction?: string },
 ): Promise<string> {
   const chapter = project.chapters.find((c) => c.number === chapterNumber);
@@ -94,6 +96,7 @@ export async function generateProjectChapter(
   const { text } = await api.generateChapter({
     projectId: project.id,
     chapterNumber,
+    reasoningMode,
     title: project.title,
     chapterTitle: chapter?.title,
     intake: contextualProject.intake,
@@ -112,10 +115,12 @@ export async function askProject(
   project: Project,
   question: string,
   history?: ProjectMessage[],
+  reasoningMode: ReasoningMode = project.reasoningMode ?? "advanced",
 ): Promise<string> {
   const contextualProject = withGlobalWritingDefaults(project);
   const { text } = await api.askProject({
     projectId: project.id,
+    reasoningMode,
     title: project.title,
     intake: contextualProject.intake,
     chapters: chapterRefs(project),

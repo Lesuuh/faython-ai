@@ -1,5 +1,6 @@
 import { config } from "../config/index.js";
 import { serverError } from "../lib/errors.js";
+import type { ReasoningMode } from "../lib/schemas.js";
 
 /** Payload the topics workflow expects. */
 export type TopicsPayload = {
@@ -15,6 +16,7 @@ export type ChapterPayload = {
   action: "chapter";
   topicId: string;
   chapterNumber: number;
+  reasoningMode: ReasoningMode;
   topicTitle: string;
   prompt: string;
   reply: string;
@@ -26,6 +28,7 @@ export type ChatPayload = {
   action: "chat";
   topicId: string;
   topicTitle: string;
+  reasoningMode: ReasoningMode;
   prompt: string;
 };
 

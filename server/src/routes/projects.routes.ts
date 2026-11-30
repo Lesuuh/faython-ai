@@ -3,7 +3,12 @@ import { z } from "zod";
 import { asyncHandler } from "../lib/async.js";
 import { validate } from "../lib/validate.js";
 import { badRequest } from "../lib/errors.js";
-import { chapterRefSchema, intakeSchema, messageRefSchema } from "../lib/schemas.js";
+import {
+  chapterRefSchema,
+  intakeSchema,
+  messageRefSchema,
+  reasoningModeSchema,
+} from "../lib/schemas.js";
 import { buildAskPrompt } from "../lib/prompt.js";
 import { n8n } from "../services/n8n.service.js";
 
@@ -16,6 +21,7 @@ const bodySchema = z.object({
   chapters: z.array(chapterRefSchema).default([]),
   question: z.string().min(1),
   history: z.array(messageRefSchema).default([]),
+  reasoningMode: reasoningModeSchema.default("advanced"),
 });
 
 // POST /api/projects/ask — question answering inside one project.
@@ -29,12 +35,14 @@ router.post(
     const text = await n8n.generateChat({
       topicId: body.projectId,
       topicTitle: body.title,
+      reasoningMode: body.reasoningMode,
       prompt: buildAskPrompt({
         topicTitle: body.title,
         intake: body.intake,
         chapters: body.chapters,
         question,
         history: body.history,
+        reasoningMode: body.reasoningMode,
       }),
     });
 

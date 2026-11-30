@@ -41,6 +41,7 @@ import {
 } from "@/lib/project-store";
 import { uid } from "@/lib/ids";
 import { cx } from "@/lib/cx";
+import { REASONING_MODES, type ReasoningMode } from "@/lib/reasoning";
 
 const DISCLAIMER =
   "Faython Scholar uses AI to generate research content. Always review generated chapters before submission.";
@@ -75,7 +76,13 @@ export function ProjectDetail() {
 }
 
 function ProjectThread({ project }: { project: Project }) {
-  const { selectProject, setChapter, addMessage, renameProject } = useProject();
+  const {
+    selectProject,
+    setChapter,
+    addMessage,
+    renameProject,
+    updateProject,
+  } = useProject();
   const { user } = useAuth();
   const preflight = useGenerationGuard();
 
@@ -110,6 +117,14 @@ function ProjectThread({ project }: { project: Project }) {
   const doneCount = project.chapters.filter(
     (c) => c.state === "done" && c.content,
   ).length;
+  const reasoningMode = project.reasoningMode ?? "advanced";
+
+  function chooseReasoningMode(mode: ReasoningMode) {
+    updateProject(project.id, (current) => ({
+      ...current,
+      reasoningMode: mode,
+    }));
+  }
 
   function scrollToChapter(n: number) {
     document
@@ -148,7 +163,11 @@ function ProjectThread({ project }: { project: Project }) {
         setBusyLabel(`Writing chapter ${number}…`);
         if (chapter) setChapter(project.id, number, { state: "generating" });
 
-        const content = await generateProjectChapter(project, number);
+        const content = await generateProjectChapter(
+          project,
+          number,
+          reasoningMode,
+        );
 
         setChapter(project.id, number, {
           content,
@@ -161,7 +180,12 @@ function ProjectThread({ project }: { project: Project }) {
       } else {
         setBusyLabel("Faython is thinking…");
         push("question", text);
-        const reply = await askProject(project, text, threadRef.current);
+        const reply = await askProject(
+          project,
+          text,
+          threadRef.current,
+          reasoningMode,
+        );
         push("answer", reply);
         spend(pass, "ask", "Project question");
       }
@@ -419,6 +443,46 @@ function ProjectThread({ project }: { project: Project }) {
 
       <div className="shrink-0 border-t border-border px-5 py-4 sm:px-6 lg:px-8">
         <div className="mx-auto w-full max-w-[760px]">
+          <fieldset className="mb-3">
+            <legend className="mb-1.5 px-1 text-[12px] font-medium text-muted">
+              Reasoning mode
+            </legend>
+            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+              {REASONING_MODES.map((mode) => (
+                <label
+                  key={mode.value}
+                  className={cx(
+                    "flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 transition-colors",
+                    reasoningMode === mode.value
+                      ? "border-primary-border bg-primary-soft/70"
+                      : "border-border bg-surface hover:border-primary-border/70",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name={`reasoning-mode-${project.id}`}
+                    value={mode.value}
+                    checked={reasoningMode === mode.value}
+                    onChange={() => chooseReasoningMode(mode.value)}
+                    className="mt-1 accent-primary"
+                    aria-label={`${mode.label}: ${mode.description}`}
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-[12px] font-semibold text-foreground">
+                      {mode.label}
+                    </span>
+                    <span className="mt-0.5 block text-[11px] leading-[1.45] text-muted">
+                      {mode.description}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p className="mt-1.5 px-1 text-[10px] leading-relaxed text-muted-foreground">
+              Modes guide response depth. Model and latency depend on the
+              configured AI workflow.
+            </p>
+          </fieldset>
           <div className="mb-2 flex flex-wrap items-center gap-1.5">
             {project.chapters.map((c) => {
               const has = writtenNumbers.has(c.number);

@@ -1,5 +1,12 @@
 import { inferDiscipline, inferLevel } from "./infer.js";
-import type { Intake } from "./schemas.js";
+import type { Intake, ReasoningMode } from "./schemas.js";
+
+const REASONING_GUIDANCE: Record<ReasoningMode, string> = {
+  fast: "Prioritize a direct, concise response. Use only the analysis needed to answer clearly and avoid unnecessary detail.",
+  advanced:
+    "Use balanced reasoning: be clear and sufficiently detailed while avoiding unnecessary complexity.",
+  deep: "Carefully assess assumptions, alternatives, trade-offs, and uncertainty before answering. Provide a well-supported conclusion without exposing private chain-of-thought.",
+};
 
 const SCOPE_TEXT: Record<Intake["scope"], string> = {
   local: "a single campus, community or town",
@@ -58,6 +65,7 @@ export function buildChapterPrompt(input: {
   previousChapters: { number: number; title: string; content: string }[];
   instruction?: string;
   chapterTitle?: string;
+  reasoningMode: ReasoningMode;
 }): string {
   const lines = [
     `Write a complete final-year project chapter.`,
@@ -70,6 +78,8 @@ export function buildChapterPrompt(input: {
 
   if (input.previousChapters.length) {
     lines.push(
+      ``,
+      `Reasoning mode guidance: ${REASONING_GUIDANCE[input.reasoningMode]}`,
       ``,
       `Chapters already accepted (stay consistent with them, do not repeat them):`,
       ...input.previousChapters.map(
@@ -97,6 +107,7 @@ export function buildAskPrompt(input: {
   chapters: { number: number; title: string; content: string }[];
   question: string;
   history: { role: string; content: string }[];
+  reasoningMode: ReasoningMode;
 }): string {
   const lines = [
     `You are advising a student on this project. Answer the student's question directly and practically.`,
@@ -121,7 +132,14 @@ export function buildAskPrompt(input: {
     }
   }
 
-  lines.push(``, `Student's question: ${input.question.trim()}`, ``, `Answer:`);
+  lines.push(
+    ``,
+    `Reasoning mode guidance: ${REASONING_GUIDANCE[input.reasoningMode]}`,
+    ``,
+    `Student's question: ${input.question.trim()}`,
+    ``,
+    `Answer:`,
+  );
   return lines.join("\n");
 }
 

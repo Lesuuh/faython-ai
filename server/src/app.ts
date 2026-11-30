@@ -5,6 +5,8 @@ import express from "express";
 import helmet from "helmet";
 import cors from "cors";
 
+import "dotenv/config";
+
 import { config } from "./config/index.js";
 import topicsRoutes from "./routes/topics.routes.js";
 import chaptersRoutes from "./routes/chapters.routes.js";
@@ -14,6 +16,7 @@ import { requireAuth } from "./middleware/auth.middleware.js";
 import { notFoundHandler, errorHandler } from "./middleware/error.js";
 import { AuthRequest } from "./types/authTypes.js";
 import type { Response, Request } from "express";
+import { prisma } from "./lib/prisma.js";
 
 export const app = express();
 
@@ -41,6 +44,10 @@ app.get("/api/health", (_req, res) => {
     time: new Date().toISOString(),
   });
 });
+
+
+await prisma.$connect();
+console.log("Database connected successfully");
 
 // Authentication
 app.get("/api/me", requireAuth, (req: AuthRequest, res: Response) => {

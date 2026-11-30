@@ -3,7 +3,11 @@ import { z } from "zod";
 import { asyncHandler } from "../lib/async.js";
 import { validate } from "../lib/validate.js";
 import { n8n } from "../services/n8n.service.js";
-import { chapterRefSchema, intakeSchema } from "../lib/schemas.js";
+import {
+  chapterRefSchema,
+  intakeSchema,
+  reasoningModeSchema,
+} from "../lib/schemas.js";
 import { buildChapterPrompt } from "../lib/prompt.js";
 
 const router = Router();
@@ -19,6 +23,7 @@ const bodySchema = z.object({
   previousChapters: z.array(chapterRefSchema).default([]),
   instruction: z.string().default(""),
   chapterTitle: z.string().default(""),
+  reasoningMode: reasoningModeSchema.default("advanced"),
 });
 
 // POST /api/chapters/:projectId/:chapterNumber
@@ -32,6 +37,7 @@ router.post(
     const text = await n8n.generateChapter({
       topicId: projectId,
       chapterNumber,
+      reasoningMode: body.reasoningMode,
       topicTitle: body.title,
       prompt: buildChapterPrompt({
         topicTitle: body.title,
@@ -39,6 +45,7 @@ router.post(
         previousChapters: body.previousChapters,
         instruction: body.instruction,
         chapterTitle: body.chapterTitle,
+        reasoningMode: body.reasoningMode,
       }),
       reply: "",
       previousChapters: body.previousChapters.map((c) => c.content),

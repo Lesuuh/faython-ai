@@ -85,8 +85,10 @@ The server is a small orchestration layer: it validates input and forwards to n8
 | --- | --- | --- |
 | `GET` | `/api/health` | Liveness check |
 | `POST` | `/api/topics` | Generate topic suggestions. Body: `{ intake }`. Returns `{ text }`. |
-| `POST` | `/api/chapters/:projectId/:chapterNumber` | Generate a chapter (`chapterNumber` 1–5). Body: `{ title, intake, previousChapters?, instruction?, chapterTitle? }`. Returns `{ chapterNumber, text }`. |
-| `POST` | `/api/projects/ask` | Answer a question within a project. Body: `{ projectId, title, intake, chapters?, question, history? }`. Returns `{ text }`. |
+| `POST` | `/api/chapters/:projectId/:chapterNumber` | Generate a chapter (`chapterNumber` 1–5). Body: `{ title, intake, reasoningMode?, previousChapters?, instruction?, chapterTitle? }`. Returns `{ chapterNumber, text }`. |
+| `POST` | `/api/projects/ask` | Answer a question within a project. Body: `{ projectId, title, intake, chapters?, question, history?, reasoningMode? }`. Returns `{ text }`. |
+
+`reasoningMode` accepts `fast`, `advanced`, or `deep` and defaults to `advanced`. The project chat stores the selection with the project. The server adds mode-specific guidance to the generation prompt and forwards the selected mode in the chapter/chat n8n webhook payload. The current server only orchestrates n8n; the actual Gemini model and generation settings are configured in those external workflows. Until those workflows use `reasoningMode` to select suitable model/settings, the mode changes prompt guidance but does not guarantee lower latency or a more capable model. No provider credentials are sent to the client.
 
 The client proxies `/api/*` to `http://localhost:4000` in dev (`../client/vite.config.ts`).
 
@@ -170,6 +172,7 @@ Top-ups (`5k/$3`, `20k/$9`, `100k/$35`) never expire and roll over between month
 - **Simulated payments.** Switch `client/src/lib/supabase.ts`'s `demoMode` off / wire a real provider in `client/src/lib/payments.ts` before taking payments.
 - **Minimal Markdown renderer.** Headers, lists, and bold are supported; italics, links, and code blocks render as plain text.
 - **Demo responses** are sample content — real quality depends on wiring the n8n → Gemini workflows and setting `N8N_*` credentials.
+- **Reasoning modes** currently affect prompt guidance and are passed to n8n, but model/latency changes require updating the external chapter and chat workflows to map `reasoningMode` to supported Gemini model and generation settings.
 
 ---
 

@@ -24,3 +24,6 @@ export const messageRefSchema = z.object({
   role: z.enum(["user", "assistant"]),
   content: z.string(),
 });
+
+export const reasoningModeSchema = z.enum(["fast", "advanced", "deep"]);
+export type ReasoningMode = z.infer<typeof reasoningModeSchema>;

@@ -7,6 +7,7 @@ import {
   type AcademicLevel,
   type ResearchProfile,
 } from "./profile-store";
+import type { ReasoningMode } from "./reasoning";
 
 export type ProjectScope = "local" | "regional" | "national" | "international";
 
@@ -165,6 +166,7 @@ export type ProjectActivity = {
 export type Project = {
   id: string;
   title: string;
+  reasoningMode?: ReasoningMode;
   description?: string;
   researchTopic?: string;
   institution?: string;
@@ -220,6 +222,7 @@ export function createProject(input: {
   return {
     id: uid(),
     title: input.title.trim(),
+    reasoningMode: "advanced",
     description: "",
     researchTopic: input.intake.keywords || input.intake.discipline,
     institution: input.intake.institution,
@@ -425,6 +428,12 @@ function normalizeProject(project: Project): Project {
 
   return {
     ...project,
+    reasoningMode:
+      project.reasoningMode === "fast" ||
+      project.reasoningMode === "deep" ||
+      project.reasoningMode === "advanced"
+        ? project.reasoningMode
+        : "advanced",
     description: project.description ?? "",
     status: project.status ?? "active",
     instructions: project.instructions ?? [],
